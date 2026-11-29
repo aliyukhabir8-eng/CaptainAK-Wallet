@@ -1,0 +1,25 @@
+# Private credentials
+.env
+.env.*
+
+# Dependencies
+node_modules/
+
+# Database files
+*.db
+
+# Backups
+*.backup-*
+*.before-*
+
+# Logs
+*.log
+# Android build files
+.gradle/
+build/
+**/build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

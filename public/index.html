@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+  <title>CaptainAK Wallet</title>
+
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f6f8;
+      color: #17202a;
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: auto;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* =========================
+       SCREENS
+    ========================= */
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* =========================
+       HEADER
+    ========================= */
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .welcome small {
+      color: #7b8794;
+      font-size: 13px;
+    }
+
+    .welcome h2 {
+      margin-top: 5px;
+      font-size: 22px;
+    }
+
+    .profile {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: #17202a;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* =========================
+       BALANCE CARD
+    ========================= */
+
+    .balance-card {
+      background: #17202a;
+      color: white;
+      border-radius: 22px;
+      padding: 25px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.12);
+    }
+
+    .balance-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .balance-top span {
+      font-size: 13px;
+      opacity: .7;
+    }
+
+    .eye {
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .balance {
+      font-size: 34px;
+      margin: 12px 0 20px;
+      font-weight: bold;
+    }
+
+    .account-number {
+      font-size: 13px;
+      opacity: .7;
+    }
+
+    /* =========================
+       CURRENCY
+    ========================= */
+
+    .currency-box {
+      margin-top: 18px;
+    }
+
+    .currency-box label {
+      display: block;
+      font-size: 12px;
+      opacity: .7;
+      margin-bottom: 7px;
+    }
+
+    .currency-select {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255,255,255,.12);
+      color: white;
+      outline: none;
+    }
+
+    .currency-select option {
+      color: #17202a;
+      background: white;
+    }
+
+    /* =========================
+       SECTIONS
+    ========================= */
+
+    .section-title {
+      margin: 28px 0 15px;
+      font-size: 18px;
+    }
+
+    /* =========================
+       QUICK ACTIONS
+    ========================= */
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 10px;
+    }
+
+    .action {
+      background: white;
+      border-radius: 15px;
+      padding: 15px 5px;
+      text-align: center;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .action:hover {
+      transform: translateY(-3px);
+    }
+
+    .action-icon {
+      width: 42px;
+      height: 42px;
+      margin: auto;
+      border-radius: 12px;
+      background: #eef1f4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+    }
+
+    .action p {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* =========================
+       TRANSACTIONS
+    ========================= */
+
+    .transactions {
+      background: white;
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .transaction {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid #edf0f2;
+    }
+
+    .transaction:last-child {
+      border-bottom: none;
+    }
+
+    .transaction-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .transaction-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #eef1f4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .transaction-name {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .transaction-date {
+      color: #8b969f;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    .amount {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .credit {
+      color: #16803c;
+    }
+
+    .debit {
+      color: #d64545;
+    }
+
+    /* =========================
+       PAGE HEADER
+    ========================= */
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 12px;
+      background: white;
+      font-size: 18px;
+    }
+
+    .page-header h2 {
+      font-size: 21px;
+    }
+
+    /* =========================
+       FORM
+    ========================= */
+
+    .form-card {
+      background: white;
+      padding: 20px;
+      border-radius: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid #dfe4e8;
+      border-radius: 12px;
+      outline: none;
+      font-size: 15px;
+      background: #fafbfc;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #17202a;
+      background: white;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 13px;
+      background: #17202a;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 13px;
+      background: #eef1f4;
+      color: #17202a;
+      font-size: 15px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    /* =========================
+       WALLET CURRENCY CARDS
+    ========================= */
+
+    .currency-card {
+      background: white;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .currency-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .currency-flag {
+      font-size: 28px;
+    }
+
+    .currency-name {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .currency-code {
+      font-size: 11px;
+      color: #89939c;
+      margin-top: 4px;
+    }
+
+    .currency-value {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    /* =========================
+       PROFILE
+    ========================= */
+
+    .profile-card {
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      text-align: center;
+    }
+
+    .large-profile {
+      width: 80px;
+      height: 80px;
+      margin: auto;
+      border-radius: 50%;
+      background: #17202a;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    .profile-card h3 {
+      margin-top: 15px;
+    }
+
+    .profile-card p {
+      margin-top: 5px;
+      color: #89939c;
+      font-size: 13px;
+    }
+
+    /* =========================
+       BOTTOM NAV
+    ========================= */
+
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      margin-top: 25px;
+      background: white;
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-around;
+      box-shadow: 0 -5px 20px rgba(0,0,0,.06);
+    }
+
+    .nav-item {
+      text-align: center;
+      color: #89939c;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #17202a;
+      font-weight: bold;
+    }
+
+    .nav-icon {
+      font-size: 19px;
+      margin-bottom: 4px;
+    }
+
+    /* =========================
+       SUCCESS
+    ========================= */
+
+    .success {
+      text-align: center;
+      background: white;
+      border-radius: 20px;
+      padding: 30px 20px;
+    }
+
+    .success-icon {
+      width: 70px;
+      height: 70px;
+      margin: auto;
+      border-radius: 50%;
+      background: #e8f7ed;
+      color: #16803c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 35px;
+    }
+
+    .success h2 {
+      margin-top: 20px;
+    }
+
+    .success p {
+      margin-top: 10px;
+      color: #89939c;
+      line-height: 1.5;
+    }
+    
+/* CAPTAINAK LOGIN DESIGN */
+
+#loginScreen {
+  min-height: calc(100vh - 40px);
+  background: #f4f7fb;
+  border-radius: 24px;
+  overflow: hidden;
+  margin: -20px;
+}
+
+.login-cover {
+  min-height: 290px;
+  padding: 45px 25px 85px;
+  color: white;
+  background:
+    radial-gradient(circle at 85% 20%, #315b91 0, transparent 35%),
+    linear-gradient(145deg, #071629, #102f55 65%, #174b7b);
+  position: relative;
+}
+
+.login-cover::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 50%;
+  right: -85px;
+  bottom: -100px;
+  box-shadow: 0 0 0 25px rgba(255,255,255,.035),
+              0 0 0 55px rgba(255,255,255,.025);
+}
+
+.login-logo {
+  width: 65px;
+  height: 65px;
+  border: 2px solid rgba(255,255,255,.8);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: -2px;
+  margin-bottom: 25px;
+}
+
+.login-cover h1 {
+  font-size: 27px;
+  letter-spacing: 1px;
+}
+
+.login-cover p {
+  margin-top: 9px;
+  color: #c5d5e8;
+  font-size: 14px;
+}
+
+.login-panel {
+  background: white;
+  margin: -45px 15px 0;
+  position: relative;
+  z-index: 2;
+  padding: 28px 20px;
+  border-radius: 22px;
+  box-shadow: 0 12px 35px rgba(12,35,60,.10);
+}
+
+.login-panel h2 {
+  font-size: 23px;
+  color: #142b46;
+}
+
+.login-panel .login-subtitle {
+  color: #8290a0;
+  font-size: 13px;
+  margin: 8px 0 24px;
+}
+
+.login-panel input {
+  width: 100%;
+  padding: 16px;
+  margin-bottom: 15px;
+  border: 1px solid #e0e7ef;
+  border-radius: 12px;
+  outline: none;
+  background: #f8fafc;
+  font-size: 14px;
+}
+
+.login-panel input:focus {
+  border-color: #2875bd;
+  background: white;
+}
+
+.login-panel button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: #1769aa;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  box-shadow: 0 7px 16px rgba(23,105,170,.2);
+}
+
+.login-panel button:active {
+  transform: scale(.98);
+}
+
+#loginMessage {
+  margin-top: 15px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.login-footer {
+  text-align: center;
+  color: #9aa5b1;
+  font-size: 11px;
+  padding: 25px 10px;
+}
+
+
+  </style>
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+<!-- LOGIN SCREEN -->
+
+<section id="loginScreen" class="screen active">
+
+  <div class="login-cover">
+
+    <div class="login-logo">AK</div>
+
+    <h1>CAPTAINAK</h1>
+    <p>WALLET • SMART FINANCIAL EXPERIENCE</p>
+
+  </div>
+
+  <div class="login-panel">
+
+    <h2>Welcome Back</h2>
+
+    <p class="login-subtitle">
+      Sign in to access your wallet securely.
+    </p>
+
+    <input
+      type="email"
+      id="loginEmail"
+      placeholder="Email address">
+
+    <input
+      type="password"
+      id="loginPassword"
+      placeholder="Password">
+
+    <button onclick="loginUser()">
+      Sign In
+    </button>
+
+    <p id="loginMessage"></p>
+
+  </div>
+
+  <div class="login-footer">
+    CAPTAINAK WALLET · SECURE ACCESS
+  </div>
+
+</section>
+
+
+</>
+
+<!-- =================================================
+     HOME SCREEN
+================================================= -->
+
+<section
+  id="homeScreen"
+  class="screen">
+
+
+<header class="header">
+
+  <div class="welcome">
+
+    <small>
+      Welcome back 👋
+    </small>
+
+    <h2>
+      CaptainAK
+    </h2>
+
+  </div>
+
+
+  <div
+    class="profile"
+    onclick="showScreen('profileScreen')">
+
+    AK
+
+  </div>
+
+</header>
+
+
+<!-- BALANCE -->
+
+<section class="balance-card">
+
+  <div class="balance-top">
+
+    <span>
+      Available Balance
+    </span>
+
+    <span
+      class="eye"
+      onclick="toggleBalance()">
+
+      👁️
+
+    </span>
+
+  </div>
+
+
+  <div
+    id="balance"
+    class="balance">
+
+    ₦250,000,000.00
+
+  </div>
+
+
+  <div class="account-number">
+
+    Wallet ID: **** 4821
+
+  </div>
+
+
+  <!-- CURRENCY SELECTOR -->
+
+  <div class="currency-box">
+
+    <label>
+      Display currency
+    </label>
+
+
+    <select
+      id="currencySelect"
+      class="currency-select">
+
+      <option value="NGN">
+        🇳🇬 NGN — Nigerian Naira
+      </option>
+
+      <option value="USD">
+        🇺🇸 USD — US Dollar
+      </option>
+
+      <option value="SAR">
+        🇸🇦 SAR — Saudi Riyal
+      </option>
+
+      <option value="XOF">
+        🇸🇳 XOF — West African CFA Franc
+      </option>
+
+      <option value="XAF">
+        🇨🇲 XAF — Central African CFA Franc
+      </option>
+
+      <option value="GBP">
+        🇬🇧 GBP — British Pound
+      </option>
+
+      <option value="EUR">
+        🇪🇺 EUR — Euro
+      </option>
+        
+      <option value="CNY">
+  🇨🇳 CNY — Chinese Yuan (RMB ¥)
+      </option>
+
+    </select>
+
+  </div>
+
+</section>
+
+
+<!-- ACTIONS -->
+
+<h3 class="section-title">
+  Quick Actions
+</h3>
+
+
+<section class="actions">
+
+
+  <div
+    class="action"
+    onclick="showScreen('sendScreen')">
+
+    <div class="action-icon">
+      📤
+    </div>
+
+    <p>
+      Send
+    </p>
+
+  </div>
+
+
+  <div
+    class="action"
+    onclick="showScreen('addMoneyScreen')">
+
+    <div class="action-icon">
+      ➕
+    </div>
+
+    <p>
+      Add Money
+    </p>
+
+  </div>
+
+
+  <div
+    class="action"
+    onclick="showScreen('walletScreen')">
+
+    <div class="action-icon">
+      💸
+    </div>
+
+    <p>
+      Withdraw
+    </p>
+
+  </div>
+
+
+  <div
+    class="action"
+    onclick="showScreen('activityScreen')">
+
+    <div class="action-icon">
+      🧾
+    </div>
+
+    <p>
+      Bills
+    </p>
+
+  </div>
+
+</section>
+
+
+<!-- TRANSACTIONS -->
+
+<h3 class="section-title">
+  Recent Transactions
+</h3>
+
+
+<section class="transactions">
+
+
+  <div class="transaction">
+
+    <div class="transaction-left">
+
+      <div class="transaction-icon">
+        📥
+      </div>
+
+      <div>
+
+        <div class="transaction-name">
+          Money Received
+        </div>
+
+        <div class="transaction-date">
+          Today • 10:42 AM
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="amount credit">
+      +₦50,000
+    </div>
+
+  </div>
+
+
+  <div class="transaction">
+
+    <div class="transaction-left">
+
+      <div class="transaction-icon">
+        📤
+      </div>
+
+      <div>
+
+        <div class="transaction-name">
+          Transfer
+        </div>
+
+        <div class="transaction-date">
+          Yesterday • 4:18 PM
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="amount debit">
+      -₦20,000
+    </div>
+
+  </div>
+
+
+</section>
+
+
+</section>
+
+
+<!-- =================================================
+     SEND SCREEN
+================================================= -->
+
+<section
+  id="sendScreen"
+  class="screen">
+
+
+<div class="page-header">
+
+  <button
+    class="back-btn"
+    onclick="showScreen('homeScreen')">
+
+    ←
+
+  </button>
+
+  <h2>
+    Send Money
+  </h2>
+
+</div>
+
+
+<div class="form-card">
+
+
+<div class="form-group">
+
+  <label>
+    Recipient Account
+  </label>
+
+  <input
+    id="recipient"
+    type="text"
+    placeholder="Account number">
+
+</div>
+
+
+<div class="form-group">
+
+  <label>
+    Recipient Name
+  </label>
+
+  <input
+    id="recipientName"
+    type="text"
+    placeholder="Full name">
+
+</div>
+
+
+<div class="form-group">
+
+  <label>
+    Currency
+  </label>
+
+  <select id="sendCurrency">
+
+    <option value="NGN">
+      🇳🇬 NGN
+    </option>
+
+    <option value="CNY">
+  🇨🇳 CNY — Chinese Yuan (¥)
+    </option>
+
+    <option value="USD">
+      🇺🇸 USD
+    </option>
+
+    <option value="SAR">
+      🇸🇦 SAR
+    </option>
+
+    <option value="XOF">
+      🇸🇳 XOF
+    </option>
+
+    <option value="XAF">
+      🇨🇲 XAF
+    </option>
+
+    <option value="GBP">🇬🇧 GBP — British Pounde
+    </option>
+
+<option value="EUR">
+  🇪🇺 EUR — Euro
+</option>
+
+  </select>
+
+</div>
+
+
+<div class="form-group">
+
+  <label>
+    Amount
+  </label>
+
+  <input
+    id="sendAmount"
+    type="number"
+    placeholder="0.00">
+
+</div>
+
+
+<div class="form-group">
+
+  <label>
+    Description
+  </label>
+
+  <input
+    id="description"
+    type="text"
+    placeholder="Payment description">
+
+</div>
+
+
+<button
+  class="primary-btn"
+  onclick="processTransfer()">
+
+  Continue
+
+</button>
+
+
+</div>
+
+</section>
+
+<!-- ADD MONEY SCREEN -->
+<section id="addMoneyScreen" class="screen">
+
+  <div class="page-header">
+    <button class="back-btn" onclick="showScreen('homeScreen')">
+      ←
+    </button>
+    <h2>Add Money</h2>
+  </div>
+
+  <div class="form-group">
+    <label>Choose Currency</label>
+
+    <select id="depositCurrency">
+      <option value="NGN">🇳🇬 NGN — Naira</option>
+      <option value="USD">🇺🇸 USD — US Dollar</option>
+      <option value="SAR">🇸🇦 SAR — Saudi Riyal</option>
+      <option value="CNY">🇨🇳 CNY — Chinese Yuan</option>
+      <option value="GBP">🇬🇧 GBP — British Pound</option>
+      <option value="EUR">🇪🇺 EUR — Euro</option>
+      <option value="XOF">🇸🇳 XOF — CFA Franc</option>
+      <option value="XAF">🇨🇲 XAF — CFA Franc</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Amount</label>
+    <input
+      id="depositAmount"
+      type="number"
+      placeholder="Enter amount">
+  </div>
+
+  <button class="primary-btn" onclick="addMoney()">
+    Continue
+  </button>
+
+</section>
+
+<!-- =================================================
+    WALLET SCREEN
+================================================= -->
+
+<section
+  id="walletScreen"
+  class="screen">
+
+
+<div class="page-header">
+
+  <button
+    class="back-btn"
+    onclick="showScreen('homeScreen')">
+
+    ←
+
+  </button>
+
+  <h2>
+    My Wallets
+  </h2>
+
+</div>
+
+
+<div
+  id="currencyCards">
+</div>
+
+
+</section>
+
+
+<!-- =================================================
+     ACTIVITY SCREEN
+================================================= -->
+
+<section
+  id="activityScreen"
+  class="screen">
+
+
+<div class="page-header">
+
+  <button
+    class="back-btn"
+    onclick="showScreen('homeScreen')">
+
+    ←
+
+  </button>
+
+  <h2>
+    Activity
+  </h2>
+
+</div>
+
+
+<section class="transactions">
+
+
+<div class="transaction">
+
+  <div class="transaction-left">
+
+    <div class="transaction-icon">
+      📥
+    </div>
+
+    <div>
+
+      <div class="transaction-name">
+        Money Received
+      </div>
+
+      <div class="transaction-date">
+        Today
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div class="amount credit">
+    +₦50,000
+  </div>
+
+</div>
+
+
+<div class="transaction">
+
+  <div class="transaction-left">
+
+    <div class="transaction-icon">
+      📤
+    </div>
+
+    <div>
+
+      <div class="transaction-name">
+        Transfer
+      </div>
+
+      <div class="transaction-date">
+        Yesterday
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div class="amount debit">
+    -₦20,000
+  </div>
+
+</div>
+
+
+</section>
+
+
+</section>
+
+
+<!-- =================================================
+     PROFILE SCREEN
+================================================= -->
+
+<section
+  id="profileScreen"
+  class="screen">
+
+
+<div class="page-header">
+
+  <button
+    class="back-btn"
+    onclick="showScreen('homeScreen')">
+
+    ←
+
+  </button>
+
+  <h2>
+    Profile
+  </h2>
+
+</div>
+
+
+<div class="profile-card">
+
+
+<div class="large-profile">
+  AK
+</div>
+
+
+<h3>
+  CaptainAK
+</h3>
+
+
+<p>
+  captainak@example.com
+</p>
+
+
+<br>
+
+
+<button
+  class="primary-btn"
+  onclick="alert('Settings coming soon 🚀')">
+
+  Account Settings
+
+</button>
+
+
+</div>
+
+
+</section>
+
+
+<!-- =================================================
+     SUCCESS SCREEN
+================================================= -->
+
+<section
+  id="successScreen"
+  class="screen">
+
+
+<div class="success">
+
+
+<div class="success-icon">
+  ✓
+</div>
+
+
+<h2>
+  Transfer Successful
+</h2>
+
+
+<p id="successText">
+  Your transfer has been completed.
+</p>
+
+
+<br>
+
+
+<button
+  class="primary-btn"
+  onclick="showScreen('homeScreen')">
+
+  Back to Wallet
+
+</button>
+
+
+</div>
+
+
+</section>
+
+
+<!-- =================================================
+     BOTTOM NAVIGATION
+================================================= -->
+
+<nav class="bottom-nav" id="bottomNav" style="display:none;">
+
+
+<div
+  class="nav-item active"
+  onclick="showScreen('homeScreen')">
+
+  <div class="nav-icon">
+    🏠
+  </div>
+
+  Home
+
+</div>
+
+
+<div
+  class="nav-item"
+  onclick="showScreen('walletScreen')">
+
+  <div class="nav-icon">
+    💳
+  </div>
+
+  Wallet
+
+</div>
+
+
+<div
+  class="nav-item"
+  onclick="showScreen('activityScreen')">
+
+  <div class="nav-icon">
+    📊
+  </div>
+
+  Activity
+
+</div>
+
+
+<div
+  class="nav-item"
+  onclick="showScreen('profileScreen')">
+
+  <div class="nav-icon">
+    👤
+  </div>
+
+  Profile
+
+</div>
+
+
+</>
+
+
+</>
+
+<script>
+
+/* =====================================
+   CAPTAINAK WALLET ENGINE
+===================================== */
+
+
+/* =====================================
+   WALLET DATA
+===================================== */
+
+const walletData = {
+
+  NGN: {
+    name: "Nigerian Naira",
+    symbol: "₦",
+    flag: "🇳🇬",
+    rate: 1
+  },
+
+  USD: {
+    name: "US Dollar",
+    symbol: "$",
+    flag: "🇺🇸",
+    rate: 0.00075
+  },
+
+  SAR: {
+    name: "Saudi Riyal",
+    symbol: "﷼",
+    flag: "🇸🇦",
+    rate: 0.00282
+  },
+
+  CNY: {
+  name: "Chinese Yuan (RMB)",
+  symbol: "¥",
+  flag: "🇨🇳",
+  rate: 0
+},
+
+  XOF: {
+    name: "West African CFA Franc",
+    symbol: "CFA",
+    flag: "🇸🇳",
+    rate: 0.43
+  },
+
+  XAF: {
+    name: "Central African CFA Franc",
+    symbol: "FCFA",
+    flag: "🇨🇲",
+    rate: 0.43
+  },
+
+  GBP: {
+    name: "British Pound",
+    symbol: "£",
+    flag: "🇬🇧",
+    rate: 0.00056
+  },
+
+  EUR: {
+    name: "Euro",
+    symbol: "€",
+    flag: "🇪🇺",
+    rate: 0.00064
+  }
+
+};
+
+
+/* =====================================
+   WALLET STATE
+===================================== */
+
+let walletBalanceNGN = 250000;
+
+  let walletBalances = {
+  NGN: 250000,
+  USD: 0,
+  SAR: 0,
+  CNY: 0,
+  GBP: 0,
+  EUR: 0,
+  XOF: 0,
+  XAF: 0
+};
+
+let currentCurrency = "NGN";
+
+let balanceVisible = true;
+
+
+/* =====================================
+   LOAD SAVED DATA
+===================================== */
+
+let transactions = [];
+
+try {
+
+  transactions =
+    JSON.parse(
+      localStorage.getItem(
+        "captainAKTransactions"
+      )
+    ) || [];
+
+} catch (error) {
+
+  transactions = [];
+
+}
+
+
+const savedBalance =
+  localStorage.getItem(
+    "captainAKBalance"
+  );
+
+
+if (savedBalance !== null) {
+
+  walletBalanceNGN =
+    Number(savedBalance);
+
+}
+
+
+/* =====================================
+   SAVE WALLET
+===================================== */
+
+function saveWallet() {
+
+  localStorage.setItem(
+    "captainAKBalance",
+    walletBalanceNGN
+  );
+
+  localStorage.setItem(
+    "captainAKTransactions",
+    JSON.stringify(
+      transactions
+    )
+  );
+
+}
+
+
+/* =====================================
+   FORMAT MONEY
+===================================== */
+
+function formatMoney(
+  amount,
+  currency
+) {
+
+  const data =
+    walletData[currency];
+
+  if (!data) {
+
+    return amount;
+
+  }
+
+
+  return (
+    data.symbol +
+    " " +
+    new Intl.NumberFormat(
+      "en-US",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }
+    ).format(amount)
+  );
+
+}
+
+
+/* =====================================
+   CONVERT CURRENCY
+===================================== */
+
+function convertCurrency(
+  currency
+) {
+
+  if (!walletData[currency]) {
+
+    return walletBalanceNGN;
+
+  }
+
+
+  return (
+    walletBalanceNGN *
+    walletData[currency].rate
+  );
+
+}
+
+
+/* =====================================
+   UPDATE BALANCE
+===================================== */
+
+function updateBalance() {
+
+  const balance =
+    document.getElementById("balance");
+
+  if (!balance) return;
+
+  if (!balanceVisible) {
+    balance.innerText = "••••••••";
+    return;
+  }
+
+  const amount =
+    walletBalances[currentCurrency] || 0;
+
+  balance.innerText =
+    formatMoney(amount, currentCurrency);
+
+}
+
+
+/* =====================================
+   BALANCE VISIBILITY
+===================================== */
+
+function toggleBalance() {
+
+  balanceVisible =
+    !balanceVisible;
+
+  updateBalance();
+
+}
+
+
+/* =====================================
+   CURRENCY SELECTOR
+===================================== */
+
+const currencySelect =
+  document.getElementById(
+    "currencySelect"
+  );
+
+
+if (currencySelect) {
+
+  currencySelect.addEventListener(
+    "change",
+    function() {
+
+      currentCurrency =
+        this.value;
+
+      updateBalance();
+
+    }
+  );
+
+}
+
+
+/* =====================================
+   SCREEN NAVIGATION
+===================================== */
+
+function showScreen(
+  screenId
+) {
+
+  const screens =
+    document.querySelectorAll(
+      ".screen"
+    );
+
+
+  screens.forEach(
+    function(screen) {
+
+      screen.classList.remove(
+        "active"
+      );
+
+    }
+  );
+
+
+  const target =
+    document.getElementById(
+      screenId
+    );
+
+
+  if (!target) {
+
+    console.error(
+      "Screen not found:",
+      screenId
+    );
+
+    return;
+
+  }
+
+
+  target.classList.add(
+    "active"
+  );
+
+
+  updateNavigation(
+    screenId
+  );
+
+
+  if (
+    screenId ===
+    "walletScreen"
+  ) {
+
+    renderCurrencyCards();
+
+  }
+
+
+  if (
+    screenId ===
+    "activityScreen"
+  ) {
+
+    renderTransactions();
+
+  }
+
+
+  if (
+    screenId ===
+    "homeScreen"
+  ) {
+
+    renderTransactions();
+
+  }
+
+}
+
+
+/* =====================================
+   BOTTOM NAVIGATION
+===================================== */
+
+function updateNavigation(
+  screenId
+) {
+
+  const navItems =
+    document.querySelectorAll(
+      ".nav-item"
+    );
+
+
+  navItems.forEach(
+    function(item) {
+
+      item.classList.remove(
+        "active"
+      );
+
+    }
+  );
+
+
+  if (
+    screenId ===
+    "homeScreen"
+  ) {
+
+    navItems[0]?.classList.add(
+      "active"
+    );
+
+  }
+
+
+  if (
+    screenId ===
+    "walletScreen"
+  ) {
+
+    navItems[1]?.classList.add(
+      "active"
+    );
+
+  }
+
+
+  if (
+    screenId ===
+    "activityScreen"
+  ) {
+
+    navItems[2]?.classList.add(
+      "active"
+    );
+
+  }
+
+
+  if (
+    screenId ===
+    "profileScreen"
+  ) {
+
+    navItems[3]?.classList.add(
+      "active"
+    );
+
+  }
+
+}
+
+
+/* =====================================
+   ADD TRANSACTION
+===================================== */
+
+function addTransaction(
+  type,
+  name,
+  amount,
+  currency,
+  description
+) {
+
+  const transaction = {
+
+    id: Date.now(),
+
+    type: type,
+
+    name: name,
+
+    amount: Number(amount),
+
+    currency: currency,
+
+    description:
+      description || "",
+
+    date:
+      new Date().toLocaleString()
+
+  };
+
+
+  transactions.unshift(
+    transaction
+  );
+
+
+  saveWallet();
+
+  renderTransactions();
+
+}
+
+
+/* =====================================
+   RENDER TRANSACTIONS
+===================================== */
+
+function renderTransactions() {
+
+  const containers =
+    document.querySelectorAll(
+      ".transactions"
+    );
+
+
+  containers.forEach(
+    function(container) {
+
+      container.innerHTML = "";
+
+
+      if (
+        transactions.length === 0
+      ) {
+
+        container.innerHTML = `
+
+          <div style="
+            text-align:center;
+            padding:30px 10px;
+            color:#89939c;
+          ">
+
+            No transactions yet 📭
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+
+      transactions.forEach(
+        function(transaction) {
+
+          const isCredit =
+            transaction.type ===
+            "credit";
+
+
+          const sign =
+            isCredit
+              ? "+"
+              : "-";
+
+
+          const icon =
+            isCredit
+              ? "📥"
+              : "📤";
+
+
+          const row =
+            document.createElement(
+              "div"
+            );
+
+
+          row.className =
+            "transaction";
+
+
+          row.innerHTML = `
+
+            <div class="transaction-left">
+
+              <div class="transaction-icon">
+                ${icon}
+              </div>
+
+              <div>
+
+                <div class="transaction-name">
+                  ${transaction.name}
+                </div>
+
+                <div class="transaction-date">
+                  ${transaction.date}
+                </div>
+
+              </div>
+
+            </div>
+
+            <div class="amount ${
+              isCredit
+                ? "credit"
+                : "debit"
+            }">
+
+              ${sign}${formatMoney(
+                transaction.amount,
+                transaction.currency
+              )}
+
+            </div>
+
+          `;
+
+
+          container.appendChild(
+            row
+          );
+
+        }
+      );
+
+    }
+  );
+
+}
+
+
+/* =====================================
+   CURRENCY CARDS
+===================================== */
+
+function renderCurrencyCards() {
+
+  const container =
+    document.getElementById(
+      "currencyCards"
+    );
+
+
+  if (!container) {
+
+    return;
+
+  }
+
+
+  container.innerHTML = "";
+
+
+  Object.keys(
+    walletData
+  ).forEach(
+    function(currency) {
+
+      const data =
+        walletData[currency];
+
+
+      const amount =
+        convertCurrency(
+          currency
+        );
+
+
+      const card =
+        document.createElement(
+          "div"
+        );
+
+
+      card.className =
+        "currency-card";
+
+
+      card.innerHTML = `
+
+        <div class="currency-left">
+
+          <div class="currency-flag">
+            ${data.flag}
+          </div>
+
+          <div>
+
+            <div class="currency-name">
+              ${data.name}
+            </div>
+
+            <div class="currency-code">
+              ${currency}
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="currency-value">
+
+          ${formatMoney(
+            amount,
+            currency
+          )}
+
+        </div>
+
+      `;
+
+
+      container.appendChild(
+        card
+      );
+
+    }
+  );
+
+}
+
+
+/* =====================================
+   SEND MONEY
+===================================== */
+
+function processTransfer() {
+
+  const recipient =
+    document.getElementById(
+      "recipient"
+    ).value.trim();
+
+
+  const recipientName =
+    document.getElementById(
+      "recipientName"
+    ).value.trim();
+
+
+  const currency =
+    document.getElementById(
+      "sendCurrency"
+    ).value;
+
+
+  const amount =
+    Number(
+      document.getElementById(
+        "sendAmount"
+      ).value
+    );
+
+
+  const description =
+    document.getElementById(
+      "description"
+    ).value.trim();
+
+
+  if (!recipient) {
+
+    alert(
+      "Please enter the recipient account number."
+    );
+
+    return;
+
+  }
+
+
+  if (!recipientName) {
+
+    alert(
+      "Please enter the recipient name."
+    );
+
+    return;
+
+  }
+
+
+  if (
+    !amount ||
+    amount <= 0
+  ) {
+
+    alert(
+      "Please enter a valid amount."
+    );
+
+    return;
+
+  }
+
+
+  const rate =
+    walletData[currency].rate;
+
+
+  const amountInNGN =
+    amount / rate;
+
+
+  if (
+    amountInNGN >
+    walletBalanceNGN
+  ) {
+
+    alert(
+      "Insufficient wallet balance."
+    );
+
+    return;
+
+  }
+
+
+  walletBalanceNGN -=
+    amountInNGN;
+
+
+  addTransaction(
+    "debit",
+    "Transfer to " +
+      recipientName,
+    amount,
+    currency,
+    description
+  );
+
+
+  updateBalance();
+
+
+  const successText =
+    document.getElementById(
+      "successText"
+    );
+
+
+  if (successText) {
+
+    successText.innerText =
+      `${formatMoney(
+        amount,
+        currency
+      )} sent successfully to ${recipientName}.`;
+
+  }
+
+
+  document.getElementById(
+    "recipient"
+  ).value = "";
+
+
+  document.getElementById(
+    "recipientName"
+  ).value = "";
+
+
+  document.getElementById(
+    "sendAmount"
+  ).value = "";
+
+
+  document.getElementById(
+    "description"
+  ).value = "";
+
+
+  showScreen(
+    "successScreen"
+  );
+
+}
+
+
+/* =====================================
+   ADD MONEY
+===================================== */
+
+async function addMoney() {
+
+  const amount = Number(
+    document.getElementById("depositAmount").value
+  );
+
+  const currency =
+    document.getElementById("depositCurrency").value;
+
+  if (
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    amount > 1000000 ||
+    Math.round(amount * 100) !== amount * 100
+  ) {
+    alert("Enter a valid amount.");
+    return;
+  }
+
+  const token = localStorage.getItem("captainak_token");
+
+  if (!token) {
+    alert("Please login first.");
+    return;
+  }
+
+  try {
+
+    const response = await fetch(
+      "http://127.0.0.1:3000/api/test/deposit",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+
+        body: JSON.stringify({
+          amount: amount,
+          currency: currency
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Deposit failed");
+    }
+
+    await loadWallet();
+
+    await loadTransactions();
+
+    document.getElementById("depositAmount").value = "";
+
+    alert(
+      formatMoney(amount, currency) +
+      " test deposit successful! 💰"
+    );
+
+  } catch (error) {
+
+    alert("Deposit failed: " + error.message);
+
+  }
+
+}
+
+/* =====================================
+   WITHDRAW MONEY
+===================================== */
+
+function withdrawMoney() {
+
+  const input =
+    prompt(
+      "Enter amount to withdraw in NGN:"
+    );
+
+
+  if (input === null) {
+
+    return;
+
+  }
+
+
+  const amount =
+    Number(input);
+
+
+  if (
+    !amount ||
+    amount <= 0
+  ) {
+
+    alert(
+      "Enter a valid amount."
+    );
+
+    return;
+
+  }
+
+
+  if (
+    amount >
+    walletBalanceNGN
+  ) {
+
+    alert(
+      "Insufficient wallet balance."
+    );
+
+    return;
+
+  }
+
+
+  walletBalanceNGN -=
+    amount;
+
+
+  addTransaction(
+    "debit",
+    "Withdrawal",
+    amount,
+    "NGN",
+    "Wallet withdrawal"
+  );
+
+
+  updateBalance();
+
+
+  alert(
+    formatMoney(
+      amount,
+      "NGN"
+    ) +
+    " withdrawn successfully! 💸"
+  );
+
+}
+
+
+/* =====================================
+   BILL PAYMENT
+===================================== */
+
+function payBills() {
+
+  const bill =
+    prompt(
+      "Enter bill type:\n\n1. Airtime\n2. Electricity\n3. Internet\n4. TV"
+    );
+
+
+  if (!bill) {
+
+    return;
+
+  }
+
+
+  const amountInput =
+    prompt(
+      "Enter bill amount in NGN:"
+    );
+
+
+  if (
+    amountInput === null
+  ) {
+
+    return;
+
+  }
+
+
+  const amount =
+    Number(
+      amountInput
+    );
+
+
+  if (
+    !amount ||
+    amount <= 0
+  ) {
+
+    alert(
+      "Enter a valid amount."
+    );
+
+    return;
+
+  }
+
+
+  if (
+    amount >
+    walletBalanceNGN
+  ) {
+
+    alert(
+      "Insufficient wallet balance."
+    );
+
+    return;
+
+  }
+
+
+  walletBalanceNGN -=
+    amount;
+
+
+  addTransaction(
+    "debit",
+    bill + " Bill",
+    amount,
+    "NGN",
+    "Bill payment"
+  );
+
+
+  updateBalance();
+
+
+  alert(
+    bill +
+    " payment of " +
+    formatMoney(
+      amount,
+      "NGN"
+    ) +
+    " successful! 🧾"
+  );
+
+}
+
+
+/* =====================================
+   INITIALIZE
+===================================== */
+
+updateBalance();
+
+renderCurrencyCards();
+
+renderTransactions();
+
+saveWallet();
+
+
+console.log(
+  "CaptainAK Wallet initialized successfully 🚀"
+);
+
+  async function loadWallet() {
+
+  const token =
+    localStorage.getItem("captainak_token");
+
+  if (!token) {
+    console.log("Please login first");
+    return;
+  }
+
+  try {
+
+    const response = await fetch(
+      "http://127.0.0.1:3000/api/wallet",
+      {
+        headers: {
+          Authorization: "Bearer " + token
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error);
+    }
+
+    const wallet = data.wallet;
+
+    walletBalances = {
+      NGN: Number(wallet.balanceNGN || 0),
+      USD: Number(wallet.balances?.USD || 0),
+      SAR: Number(wallet.balances?.SAR || 0),
+      CNY: Number(wallet.balances?.CNY || 0),
+      GBP: Number(wallet.balances?.GBP || 0),
+      EUR: Number(wallet.balances?.EUR || 0),
+      XOF: Number(wallet.balances?.XOF || 0),
+      XAF: Number(wallet.balances?.XAF || 0)
+    };
+
+    walletBalanceNGN = walletBalances.NGN;
+
+updateBalance();
+
+renderCurrencyCards();
+
+    console.log("All currency balances loaded successfully!");
+
+  } catch (error) {
+
+    console.log("Wallet error:", error.message);
+
+  }
+
+}
+
+async function loadTransactions() {
+const token = localStorage.getItem("captainak_token");
+
+if (!token) return;
+
+try {
+  const response = await fetch("http://127.0.0.1:3000/api/transactions", {
+    headers: {
+      Authorization: "Bearer " + token
+    }
+  });
+
+  const data = await response.json();
+if (!response.ok) {
+  throw new Error(data.error);
+}
+
+transactions = data.transactions.map(function(item) {
+
+  const type = String(item.type || "").toUpperCase();
+
+  return {
+    name: item.description || type,
+    type: (
+      type.includes("DEPOSIT") ||
+      type.includes("CREDIT") ||
+      type.includes("RECEIVED")
+    ) ? "credit" : "debit",
+    amount: Number(item.amount || 0),
+    currency: item.currency || "NGN",
+    date: new Date(item.createdAt).toLocaleString()
+  };
+
+});
+
+renderTransactions();
+} catch (error) {
+  console.log("Transaction error:", error.message);
+}
+
+}
+
+  async function loginUser() {
+
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  message.textContent = "Logging in...";
+
+  try {
+
+    const response = await fetch(
+      "http://127.0.0.1:3000/api/login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email, password })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Login failed");
+    }
+
+    localStorage.setItem("captainak_token", data.token);
+
+    document.getElementById("loginScreen").classList.remove("active");
+    document.getElementById("homeScreen").classList.add("active");
+    document.getElementById("bottomNav").style.display = "flex";
+
+    message.textContent = "";
+
+    await loadWallet();
+    await loadTransactions();
+
+  } catch (error) {
+
+    message.textContent = error.message;
+
+  }
+}
+
+</script>
