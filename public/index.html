@@ -2490,7 +2490,7 @@ function processTransfer() {
 
   if (
     !amount ||
-    -amount <= 0
+    Number(amount) <= 0
   ) {
 
     alert(
