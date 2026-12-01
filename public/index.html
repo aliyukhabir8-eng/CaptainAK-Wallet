@@ -463,39 +463,297 @@
       margin-bottom: 4px;
     }
 
-    /* =========================
-       SUCCESS
-    ========================= */
+  
+<!-- =================================================
+     CAPTAINAK PROFESSIONAL RECEIPT
+================================================= -->
 
-    .success {
-      text-align: center;
-      background: white;
-      border-radius: 20px;
-      padding: 30px 20px;
-    }
+<section
+  id="successScreen"
+  class="screen">
 
-    .success-icon {
-      width: 70px;
-      height: 70px;
-      margin: auto;
-      border-radius: 50%;
-      background: #e8f7ed;
-      color: #16803c;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 35px;
-    }
+  <div class="success">
 
-    .success h2 {
-      margin-top: 20px;
-    }
+    <div class="success-icon">
+      ✓
+    </div>
 
-    .success p {
-      margin-top: 10px;
-      color: #89939c;
-      line-height: 1.5;
-    }
+    <h2>Transfer Recorded</h2>
+
+    <p id="successText">
+      Your transaction has been recorded.
+    </p>
+
+    <div
+      id="receiptDetails"
+      class="receipt-card">
+
+      <div class="receipt-brand">
+        CAPTAINAK
+      </div>
+
+      <div class="receipt-motto">
+        Strong in heart. Pure in intention.
+      </div>
+
+      <div class="receipt-heading">
+        PAYMENT RECEIPT
+      </div>
+
+      <div
+        id="receiptStatus"
+        class="receipt-status">
+        RECORDED
+      </div>
+
+      <div
+        id="receiptAmount"
+        class="receipt-amount">
+        ₦0.00
+      </div>
+
+      <hr class="receipt-divider">
+
+      <div class="receipt-section-title">
+        TRANSACTION DETAILS
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Reference</span>
+        <span id="receiptReference"
+          class="receipt-value receipt-reference">
+          --
+        </span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Sender</span>
+        <span class="receipt-value">CaptainAK Wallet</span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Recipient</span>
+        <span id="receiptRecipient"
+          class="receipt-value">--</span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Account</span>
+        <span id="receiptAccount"
+          class="receipt-value">--</span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Description</span>
+        <span id="receiptDescription"
+          class="receipt-value">--</span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Date</span>
+        <span id="receiptDate"
+          class="receipt-value">--</span>
+      </div>
+
+      <div class="receipt-footer">
+        Thank you for choosing CaptainAK Wallet.
+        <br>
+        Strong in heart. Pure in intention.
+      </div>
+
+    </div>
+
+    <div class="receipt-actions">
+
+      <button
+        class="receipt-download"
+        onclick="downloadReceipt()">
+        Download PDF
+      </button>
+
+      <button
+        class="receipt-share"
+        onclick="shareReceipt()">
+        Share
+      </button>
+
+    </div>
+
+    <button
+      class="primary-btn"
+      onclick="showScreen('homeScreen')"
+      style="margin-top:15px;">
+
+      Back to Wallet
+
+    </button>
+
+  </div>
+
+</section>
+
+
+/* =====================================
+   CAPTAINAK PROFESSIONAL RECEIPT
+===================================== */
+
+.receipt-card {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 24px 20px;
+  margin-top: 22px;
+  text-align: left;
+  box-shadow: 0 10px 35px rgba(7, 22, 41, 0.09);
+  border: 1px solid #e8edf3;
+  position: relative;
+  overflow: hidden;
+}
+
+.receipt-card::before {
+  content: "";
+  display: block;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    #071629,
+    #174b7b,
+    #c49a45
+  );
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.receipt-brand {
+  text-align: center;
+  color: #102f55;
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-top: 8px;
+}
+
+.receipt-motto {
+  text-align: center;
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: #9a793d;
+  margin-top: 7px;
+}
+
+.receipt-heading {
+  text-align: center;
+  color: #89939c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-top: 27px;
+}
+
+.receipt-status {
+  display: table;
+  margin: 18px auto;
+  padding: 8px 18px;
+  border-radius: 30px;
+  background: #e8f7ed;
+  color: #16803c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+
+.receipt-amount {
+  text-align: center;
+  font-size: 30px;
+  font-weight: 900;
+  color: #102f55;
+  margin: 20px 0 25px;
+  overflow-wrap: anywhere;
+}
+
+.receipt-divider {
+  border: none;
+  border-top: 1px dashed #dce2e8;
+  margin: 20px 0;
+}
+
+.receipt-section-title {
+  color: #102f55;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid #f0f2f5;
+  font-size: 12px;
+}
+
+.receipt-label {
+  color: #89939c;
+  flex: 1;
+}
+
+.receipt-value {
+  color: #17202a;
+  font-weight: 700;
+  text-align: right;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.receipt-reference {
+  color: #174b7b;
+  letter-spacing: 0.5px;
+  font-size: 11px;
+}
+
+.receipt-footer {
+  text-align: center;
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px dashed #dce2e8;
+  color: #89939c;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.receipt-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.receipt-actions button {
+  flex: 1;
+  min-width: 0;
+  border-radius: 12px;
+  padding: 13px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.receipt-download {
+  background: #102f55;
+  color: white;
+  border: none;
+}
+
+.receipt-share {
+  background: #f0f4f8;
+  color: #102f55;
+  border: 1px solid #dce2e8;
+}
+
     
 /* CAPTAINAK LOGIN DESIGN */
 
@@ -621,7 +879,47 @@
   padding: 25px 10px;
 }
 
+/* =====================================
+   CAPTAINAK RECEIPT PDF PRINT
+===================================== */
 
+@media print {
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #successScreen,
+  #successScreen * {
+    visibility: visible !important;
+  }
+
+  #successScreen {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: white !important;
+  }
+
+  .receipt-actions,
+  #successScreen .primary-btn,
+  .success-icon,
+  #successScreen h2,
+  #successScreen > .success > p {
+    display: none !important;
+  }
+
+  .receipt-card {
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+    margin: 0 auto !important;
+    width: 100%;
+    max-width: 500px;
+  }
+
+}
   </style>
 
 </head>
@@ -1874,12 +2172,21 @@ function addTransaction(
   name,
   amount,
   currency,
-  description
+  description,
+  recipientAccount
 ) {
+
+  const transactionId = Date.now();
 
   const transaction = {
 
-    id: Date.now(),
+    id: transactionId,
+
+    reference:
+      "CAK-" +
+      transactionId +
+      "-" +
+      Math.floor(100000 + Math.random() * 900000),
 
     type: type,
 
@@ -1889,23 +2196,21 @@ function addTransaction(
 
     currency: currency,
 
-    description:
-      description || "",
+    description: description || "",
 
-    date:
-      new Date().toLocaleString()
+    recipientAccount: recipientAccount || "",
+
+    date: new Date().toLocaleString()
 
   };
 
-
-  transactions.unshift(
-    transaction
-  );
-
+  transactions.unshift(transaction);
 
   saveWallet();
 
   renderTransactions();
+
+  return transaction;
 
 }
 
@@ -2185,7 +2490,7 @@ function processTransfer() {
 
   if (
     !amount ||
-    amount <= 0
+    -amount <= 0
   ) {
 
     alert(
@@ -2223,34 +2528,24 @@ function processTransfer() {
     amountInNGN;
 
 
-  addTransaction(
+   const transaction = addTransaction(
     "debit",
     "Transfer to " +
       recipientName,
     amount,
     currency,
-    description
+    description,
+    recipient
+  );
+
+  showReceipt(
+    transaction,
+    recipientName,
+    recipient
   );
 
 
   updateBalance();
-
-
-  const successText =
-    document.getElementById(
-      "successText"
-    );
-
-
-  if (successText) {
-
-    successText.innerText =
-      `${formatMoney(
-        amount,
-        currency
-      )} sent successfully to ${recipientName}.`;
-
-  }
 
 
   document.getElementById(
@@ -2688,5 +2983,104 @@ renderTransactions();
 
   }
 }
+/* =====================================
+   DISPLAY CAPTAINAK RECEIPT
+===================================== */
 
+function showReceipt(
+  transaction,
+  recipientName,
+  recipient
+) {
+
+  document.getElementById("receiptStatus").innerText =
+    "RECORDED";
+
+  document.getElementById("receiptAmount").innerText =
+    formatMoney(
+      transaction.amount,
+      transaction.currency
+    );
+
+  document.getElementById("receiptReference").innerText =
+    transaction.reference;
+
+  document.getElementById("receiptRecipient").innerText =
+    recipientName;
+
+  document.getElementById("receiptAccount").innerText =
+    recipient.length > 4
+      ? "••••" + recipient.slice(-4)
+      : recipient;
+
+  document.getElementById("receiptDescription").innerText =
+    transaction.description || "Wallet transfer";
+
+  document.getElementById("receiptDate").innerText =
+    transaction.date;
+
+  document.getElementById("successText").innerText =
+    "Your transaction has been recorded in CaptainAK Wallet.";
+
+  showScreen("successScreen");
+
+}
+/* =====================================
+   DOWNLOAD RECEIPT
+===================================== */
+
+function downloadReceipt() {
+
+  window.print();
+
+}
+
+
+/* =====================================
+   SHARE RECEIPT
+===================================== */
+
+async function shareReceipt() {
+
+  const receipt =
+    document.getElementById("receiptDetails");
+
+  const receiptText =
+    receipt.innerText;
+
+  if (navigator.share) {
+
+    try {
+
+      await navigator.share({
+        title: "CaptainAK Payment Receipt",
+        text: receiptText
+      });
+
+    } catch (error) {
+
+      if (error.name !== "AbortError") {
+        alert("Unable to share receipt.");
+      }
+
+    }
+
+  } else if (
+    navigator.clipboard &&
+    navigator.clipboard.writeText
+  ) {
+
+    await navigator.clipboard.writeText(
+      receiptText
+    );
+
+    alert("Receipt copied. You can now share it.");
+
+  } else {
+
+    alert("Sharing is unavailable on this device.");
+
+  }
+
+}
 </script>
