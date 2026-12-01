@@ -85,7 +85,12 @@ app.get("/api/wallet", protect, async (req, res) => {
             { userId, balances: { $exists: false } },
             { $set: { balances: defaultBalances } }
         );
+        const walletId = "CAK" + require("crypto").randomBytes(5).toString("hex").toUpperCase();
 
+        await db.collection("wallets").updateOne(
+            { userId, walletId: { $exists: false } },
+            { $set: { walletId } }
+        );
         const wallet = await db.collection("wallets")
             .findOne({ userId });
 

@@ -1042,12 +1042,11 @@
   </div>
 
 
-  <div class="account-number">
+  <div class="account-number" id="walletIdDisplay">
 
-    Wallet ID: **** 4821
+    Wallet ID: Loading...
 
-  </div>
-
+</div>
 
   <!-- CURRENCY SELECTOR -->
 
@@ -2456,7 +2455,6 @@ function processTransfer() {
         "sendAmount"
       ).value
     );
-  alert("Amount received: " + amount);
 
   const description =
     document.getElementById(
@@ -2868,6 +2866,11 @@ console.log(
 
     const wallet = data.wallet;
 
+const walletIdDisplay = document.getElementById("walletIdDisplay");
+
+if (walletIdDisplay && wallet.walletId) {
+  walletIdDisplay.textContent = "Wallet ID: " + wallet.walletId;
+}
     walletBalances = {
       NGN: Number(wallet.balanceNGN || 0),
       USD: Number(wallet.balances?.USD || 0),
