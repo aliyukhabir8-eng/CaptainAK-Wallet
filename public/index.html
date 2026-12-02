@@ -2616,7 +2616,13 @@ async function processTransfer() {
 
   } catch (error) {
 
-    alert(error.message || "Transfer failed. Please try again.");
+    console.error("TRANSFER ERROR:", error.stack || error);
+      alert(
+        "TRANSFER DEBUG:\n" +
+        (error.message || "Transfer failed.") +
+        "\n\n" +
+        (error.stack || "No stack trace available")
+      );
 
   }
 }
