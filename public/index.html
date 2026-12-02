@@ -2543,147 +2543,117 @@ async function lookupRecipient() {
 
 }
 
-function processTransfer() {
 
-  const recipient =
-    document.getElementById(
-      "recipient"
-    ).value.trim();
+async function processTransfer() {
 
+  const recipient = document.getElementById("recipient").value.trim().toUpperCase();
+  const recipientName = document.getElementById("recipientName").value.trim();
+  const currency = document.getElementById("sendCurrency").value;
+  const amount = Number(document.getElementById("sendAmount").value);
+  const description = document.getElementById("description").value.trim();
 
-  const recipientName =
-    document.getElementById(
-      "recipientName"
-    ).value.trim();
-
-
-  const currency =
-    document.getElementById(
-      "sendCurrency"
-    ).value;
-
-
-  const amount =
-    Number(
-      document.getElementById(
-        "sendAmount"
-      ).value
-    );
-
-  const description =
-    document.getElementById(
-      "description"
-    ).value.trim();
-
-
-  if (!recipient) {
-
-    alert(
-      "Please enter the recipient account number."
-    );
-
+  if (!recipient || !recipientName) {
+    alert("Please verify the recipient first.");
     return;
-
   }
-
-
-  if (!recipientName) {
-
-    alert(
-      "Please enter the recipient name."
-    );
-
-    return;
-
-  }
-
 
   if (
-    !amount ||
-    Number(amount) <= 0
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    amount > 1000000 ||
+    Math.round(amount * 100) !== amount * 100
   ) {
-
-    alert(
-      "Please enter a valid amount."
-    );
-
+    alert("Please enter a valid amount.");
     return;
-
   }
 
+  const token = localStorage.getItem("captainak_token");
 
-  const rate =
-    walletData[currency].rate;
+  if (!token) {
+    alert("Please login first.");
+    return;
+  }
 
-
-  const amountInNGN =
-    amount / rate;
-
+  const signature = JSON.stringify({
+    recipient, amount, currency, description
+  });
 
   if (
-    amountInNGN >
-    walletBalanceNGN
+    !processTransfer.pending ||
+    processTransfer.pending.signature !== signature
   ) {
-
-    alert(
-      "Insufficient wallet balance."
-    );
-
-    return;
-
+    processTransfer.pending = {
+      signature,
+      key: (
+        typeof crypto !== "undefined" &&
+        typeof crypto.randomUUID === "function"
+      )
+        ? crypto.randomUUID()
+        : Date.now() + "-" + Math.random().toString(36).slice(2)
+    };
   }
 
+  try {
 
-  walletBalanceNGN -=
-    amountInNGN;
+    const response = await fetch(
+      "http://127.0.0.1:3000/api/transfer",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          recipientWalletId: recipient,
+          amount,
+          currency,
+          description,
+          idempotencyKey: processTransfer.pending.key
+        })
+      }
+    );
 
+    const data = await response.json();
 
-   const transaction = addTransaction(
-    "debit",
-    "Transfer to " +
-      recipientName,
-    amount,
-    currency,
-    description,
-    recipient
-  );
+    if (!response.ok) {
+      throw new Error(data.error || "Transfer failed.");
+    }
 
-  showReceipt(
-    transaction,
-    recipientName,
-    recipient
-  );
+    const transaction = data.transaction;
 
+    if (!transaction || transaction.status !== "TEST_ONLY") {
+      throw new Error("Transfer confirmation could not be verified.");
+    }
 
-  updateBalance();
+    await loadWallet();
+    await loadTransactions();
 
+    showReceipt(
+      {
+        reference: transaction.reference,
+        amount: transaction.amount,
+        currency: transaction.currency,
+        description: transaction.description,
+        date: new Date(transaction.createdAt).toLocaleString(),
+        status: transaction.status
+      },
+      transaction.recipient.name,
+      transaction.recipient.walletId
+    );
 
-  document.getElementById(
-    "recipient"
-  ).value = "";
+    processTransfer.pending = null;
 
+    document.getElementById("recipient").value = "";
+    document.getElementById("recipientName").value = "";
+    document.getElementById("sendAmount").value = "";
+    document.getElementById("description").value = "";
 
-  document.getElementById(
-    "recipientName"
-  ).value = "";
+  } catch (error) {
 
+    alert(error.message || "Transfer failed. Please try again.");
 
-  document.getElementById(
-    "sendAmount"
-  ).value = "";
-
-
-  document.getElementById(
-    "description"
-  ).value = "";
-
-
-  showScreen(
-    "successScreen"
-  );
-
+  }
 }
-
 
 /* =====================================
    ADD MONEY
@@ -3167,7 +3137,9 @@ function showReceipt(
 ) {
 
   document.getElementById("receiptStatus").innerText =
-    "RECORDED";
+    transaction.status === "TEST_ONLY"
+      ? "TEST ONLY"
+      : "RECORDED";
 
   document.getElementById("receiptAmount").innerText =
     formatMoney(
@@ -3193,7 +3165,9 @@ function showReceipt(
     transaction.date;
 
   document.getElementById("successText").innerText =
-    "Your transaction has been recorded in CaptainAK Wallet.";
+    transaction.status === "TEST_ONLY"
+      ? "TEST TRANSFER SUCCESSFUL — This is a simulated wallet transaction. No real money was moved."
+      : "Your transaction has been recorded in CaptainAK Wallet.";
 
   showScreen("successScreen");
 

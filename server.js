@@ -263,6 +263,240 @@ app.post("/api/test/deposit", protect, async (req, res) => {
 });
 
 
+ // TEST MODE WALLET TRANSFER
+app.post("/api/transfer", protect, async (req, res) => {
+
+    if (process.env.WALLET_TEST_MODE !== "true") {
+        return res.status(403).json({
+            error: "Wallet transfers are disabled"
+        });
+    }
+
+    const {
+        recipientWalletId,
+        amount,
+        currency,
+        description,
+        idempotencyKey
+    } = req.body;
+
+    const walletId = String(recipientWalletId || "")
+        .trim()
+        .toUpperCase();
+
+    const allowedCurrencies = [
+        "NGN", "USD", "SAR", "CNY",
+        "GBP", "EUR", "XOF", "XAF"
+    ];
+
+    const value = Number(amount);
+
+    if (
+        !/^CAK[A-F0-9]{10}$/.test(walletId) ||
+        !allowedCurrencies.includes(currency) ||
+        !Number.isFinite(value) ||
+        value <= 0 ||
+        value > 1000000 ||
+        Math.round(value * 100) !== value * 100 ||
+        typeof idempotencyKey !== "string" ||
+        !/^[A-Za-z0-9-]{16,100}$/.test(idempotencyKey) ||
+        (description && String(description).length > 120)
+    ) {
+        return res.status(400).json({
+            error: "Invalid transfer details"
+        });
+    }
+
+    const session = client.startSession();
+    const reference = "CAK-TRF-" + randomUUID();
+    const createdAt = new Date();
+
+    try {
+        let result;
+
+        await session.withTransaction(async () => {
+
+            const wallets = db.collection("wallets");
+            const records = db.collection("transactions");
+
+            const previous = await records.findOne({
+                userId: req.userId,
+                idempotencyKey
+            }, { session });
+
+            if (previous) {
+                result = {
+                    reference: previous.reference,
+                    amount: previous.amount,
+                    currency: previous.currency,
+                    status: previous.status,
+                    createdAt: previous.createdAt,
+                    description: previous.description,
+                    recipient: {
+                        walletId: previous.counterpartyWalletId,
+                        name: previous.counterpartyName
+                    }
+                };
+                return;
+            }
+
+            const senderWallet = await wallets.findOne({
+                userId: req.userId
+            }, { session });
+
+            if (!senderWallet) {
+                throw new Error("Sender wallet not found");
+            }
+
+            const recipientWallet = await wallets.findOne({
+                walletId
+            }, { session });
+
+            if (!recipientWallet) {
+                throw new Error("Recipient wallet not found");
+            }
+
+            if (recipientWallet.userId === req.userId) {
+                throw new Error("You cannot transfer to your own wallet");
+            }
+
+            const recipientUser = await db.collection("users").findOne({
+                _id: new ObjectId(recipientWallet.userId)
+            }, { session });
+
+            if (!recipientUser) {
+                throw new Error("Recipient account not found");
+            }
+
+            const senderBalance = Number(
+                currency === "NGN"
+                    ? senderWallet.balanceNGN || 0
+                    : senderWallet.balances?.[currency] || 0
+            );
+
+            if (senderBalance < value) {
+                throw new Error("Insufficient wallet balance");
+            }
+
+            const debit = {
+                [`balances.${currency}`]: -value
+            };
+
+            const credit = {
+                [`balances.${currency}`]: value
+            };
+
+            if (currency === "NGN") {
+                credit.balanceNGN = value;
+            }
+
+            const debitFilter = {
+                userId: req.userId,
+                [`balances.${currency}`]: { $gte: value }
+            };
+
+            if (currency === "NGN") {
+                debit.balanceNGN = -value;
+                debitFilter.balanceNGN = { $gte: value };
+            }
+
+            const debitResult = await wallets.updateOne(
+                debitFilter,
+                { $inc: debit },
+                { session }
+            );
+
+            if (debitResult.modifiedCount !== 1) {
+                throw new Error("Insufficient wallet balance");
+            }
+
+            const creditResult = await wallets.updateOne(
+                { userId: recipientWallet.userId },
+                { $inc: credit },
+                { session }
+            );
+
+            if (creditResult.modifiedCount !== 1) {
+                throw new Error("Recipient wallet could not be credited");
+            }
+
+            const transferDescription =
+                String(description || "").trim() ||
+                "Wallet transfer";
+
+            await records.insertMany([
+                {
+                    userId: req.userId,
+                    reference,
+                    idempotencyKey,
+                    type: "TRANSFER_SENT",
+                    amount: value,
+                    currency,
+                    status: "TEST_ONLY",
+                    description: transferDescription,
+                    counterpartyName: recipientUser.name,
+                    counterpartyWalletId: walletId,
+                    createdAt
+                },
+                {
+                    userId: recipientWallet.userId,
+                    reference,
+                    type: "TRANSFER_RECEIVED",
+                    amount: value,
+                    currency,
+                    status: "TEST_ONLY",
+                    description: transferDescription,
+                    counterpartyName: senderWallet.walletId,
+                    counterpartyWalletId: senderWallet.walletId,
+                    createdAt
+                }
+            ], { session });
+
+            result = {
+                reference,
+                amount: value,
+                currency,
+                status: "TEST_ONLY",
+                description: transferDescription,
+                createdAt,
+                recipient: {
+                    walletId,
+                    name: recipientUser.name
+                }
+            };
+        });
+
+        res.status(200).json({
+            message: "Simulated wallet transfer successful",
+            transaction: result
+        });
+
+    } catch (error) {
+        console.error("Transfer error:", error);
+
+        const message = [
+            "Sender wallet not found",
+            "Recipient wallet not found",
+            "Recipient account not found",
+            "You cannot transfer to your own wallet",
+            "Insufficient wallet balance",
+            "Recipient wallet could not be credited"
+        ];
+
+        res.status(
+            message.includes(error.message) ? 400 : 500
+        ).json({
+            error: message.includes(error.message)
+                ? error.message
+                : "Transfer failed. No funds were moved."
+        });
+
+    } finally {
+        await session.endSession();
+    }
+});
+
+
 // TRANSACTION HISTORY
 app.get("/api/transactions", protect, async (req, res) => {
     try {
@@ -413,7 +647,19 @@ app.post("/api/login", async (req, res) => {
 async function startServer() {
     try {
         db = await connectDB();
-
+await db.collection("transactions").createIndex(
+    {
+        userId: 1,
+        idempotencyKey: 1
+    },
+    {
+        unique: true,
+        partialFilterExpression: {
+            idempotencyKey: { $type: "string" }
+        },
+        name: "unique_transfer_idempotency"
+    }
+);
         const PORT = process.env.PORT || 3000;
 
         app.listen(PORT, "0.0.0.0", () => {
