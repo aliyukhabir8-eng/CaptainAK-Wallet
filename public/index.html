@@ -1334,13 +1334,13 @@
 <div class="form-group">
 
   <label>
-    Recipient Account
+    Recipient Wallet ID
   </label>
 
   <input
     id="recipient"
     type="text"
-    placeholder="Account number">
+    placeholder="Enter CaptainAK Wallet ID">
 
 </div>
 
@@ -1354,7 +1354,14 @@
   <input
     id="recipientName"
     type="text"
-    placeholder="Full name">
+    placeholder="Recipient name will appear here"
+    readonly>
+
+  <p id="recipientLookupMessage"></p>
+
+  <button type="button" onclick="lookupRecipient()">
+    Verify Recipient
+  </button>
 
 </div>
 
@@ -2482,6 +2489,59 @@ function renderCurrencyCards() {
 /* =====================================
    SEND MONEY
 ===================================== */
+
+async function lookupRecipient() {
+
+  const walletId = document.getElementById("recipient").value.trim();
+  const nameField = document.getElementById("recipientName");
+  const message = document.getElementById("recipientLookupMessage");
+
+  nameField.value = "";
+  message.textContent = "";
+
+  if (!walletId) {
+    message.textContent = "Enter a Wallet ID first.";
+    return;
+  }
+
+  const token = localStorage.getItem("captainak_token");
+
+  if (!token) {
+    message.textContent = "Please sign in again.";
+    return;
+  }
+
+  message.textContent = "Verifying recipient...";
+
+  try {
+
+    const response = await fetch(
+      "http://127.0.0.1:3000/api/recipient/" + encodeURIComponent(walletId),
+      {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Recipient verification failed");
+    }
+
+    nameField.value = data.name;
+    message.textContent = "Recipient verified successfully.";
+
+  } catch (error) {
+
+    nameField.value = "";
+    message.textContent = error.message;
+
+  }
+
+}
 
 function processTransfer() {
 
