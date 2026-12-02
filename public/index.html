@@ -3091,42 +3091,52 @@ function showReceipt(
   recipient
 ) {
 
-  document.getElementById("receiptStatus").innerText =
-    transaction.status === "TEST_ONLY"
-      ? "TEST ONLY"
-      : "RECORDED";
+  function setReceiptText(id, value) {
+    const element = document.getElementById(id);
 
-  document.getElementById("receiptAmount").innerText =
-    formatMoney(
-      transaction.amount,
-      transaction.currency
-    );
+    if (!element) {
+      console.error("Missing receipt element:", id);
+      throw new Error("Receipt element missing: " + id);
+    }
 
-  document.getElementById("receiptReference").innerText =
-    transaction.reference;
+    element.textContent = value;
+  }
 
-  document.getElementById("receiptRecipient").innerText =
-    recipientName;
+  setReceiptText(
+    "receiptStatus",
+    transaction.status === "TEST_ONLY" ? "TEST ONLY" : "RECORDED"
+  );
 
-  document.getElementById("receiptAccount").innerText =
-    recipient.length > 4
-      ? "••••" + recipient.slice(-4)
-      : recipient;
+  setReceiptText(
+    "receiptAmount",
+    formatMoney(transaction.amount, transaction.currency)
+  );
 
-  document.getElementById("receiptDescription").innerText =
-    transaction.description || "Wallet transfer";
+  setReceiptText("receiptReference", transaction.reference);
+  setReceiptText("receiptRecipient", recipientName);
 
-  document.getElementById("receiptDate").innerText =
-    transaction.date;
+  setReceiptText(
+    "receiptAccount",
+    recipient.length > 4 ? "••••" + recipient.slice(-4) : recipient
+  );
 
-  document.getElementById("successText").innerText =
+  setReceiptText(
+    "receiptDescription",
+    transaction.description || "Wallet transfer"
+  );
+
+  setReceiptText("receiptDate", transaction.date);
+
+  setReceiptText(
+    "successText",
     transaction.status === "TEST_ONLY"
       ? "TEST TRANSFER SUCCESSFUL — This is a simulated wallet transaction. No real money was moved."
-      : "Your transaction has been recorded in CaptainAK Wallet.";
+      : "Your transaction has been recorded in CaptainAK Wallet."
+  );
 
   showScreen("successScreen");
-
 }
+
 /* =====================================
    DOWNLOAD RECEIPT
 ===================================== */
