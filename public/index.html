@@ -1744,7 +1744,18 @@
 
 </>
 
+
 <script>
+window.addEventListener("error", function(event) {
+  alert(
+    "JAVASCRIPT ERROR:\n" +
+    event.message + "\n" +
+    "File: " + event.filename + "\n" +
+    "Line: " + event.lineno + "\n" +
+    "Column: " + event.colno
+  );
+});
+
 
 /* =====================================
    CAPTAINAK WALLET ENGINE
