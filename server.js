@@ -105,6 +105,59 @@ app.get("/api/wallet", protect, async (req, res) => {
     }
 });
 
+// LOOK UP RECIPIENT
+app.get("/api/recipient/:walletId", protect, async (req, res) => {
+    try {
+        const walletId = String(req.params.walletId || "")
+            .trim()
+            .toUpperCase();
+
+        if (!/^CAK[A-F0-9]{10}$/.test(walletId)) {
+            return res.status(400).json({
+                error: "Invalid CaptainAK Wallet ID"
+            });
+        }
+
+        const recipientWallet = await db.collection("wallets")
+            .findOne({ walletId });
+
+        if (!recipientWallet) {
+            return res.status(404).json({
+                error: "Recipient wallet not found"
+            });
+        }
+
+        if (recipientWallet.userId === req.userId) {
+            return res.status(400).json({
+                error: "You cannot transfer to your own wallet"
+            });
+        }
+
+        const recipient = await db.collection("users")
+            .findOne({
+                _id: new ObjectId(recipientWallet.userId)
+            });
+
+        if (!recipient) {
+            return res.status(404).json({
+                error: "Recipient account not found"
+            });
+        }
+
+        res.json({
+            walletId: recipientWallet.walletId,
+            name: recipient.name
+        });
+
+    } catch (error) {
+        console.error("Recipient lookup error:", error);
+
+        res.status(500).json({
+            error: "Could not find recipient"
+        });
+    }
+});
+
 // TEST MODE DEPOSIT
 app.post("/api/test/deposit", protect, async (req, res) => {
     if (process.env.WALLET_TEST_MODE !== "true") {

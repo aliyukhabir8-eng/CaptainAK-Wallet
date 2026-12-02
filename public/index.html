@@ -965,7 +965,13 @@
     </button>
 
     <p id="loginMessage"></p>
-
+<p style="text-align:center; margin-top:20px;">
+  Don't have an account?
+  <a href="#" onclick="showScreen('registerScreen'); return false;"
+     style="color:#2563eb; font-weight:bold;">
+    Create Account
+  </a>
+</p>
   </div>
 
   <div class="login-footer">
@@ -975,7 +981,55 @@
 </section>
 
 
-</>
+<!-- REGISTRATION SCREEN -->
+
+<section id="registerScreen" class="screen">
+
+  <div class="login-cover">
+    <div class="login-logo">AK</div>
+    <h1>CAPTAINAK</h1>
+    <p>CREATE YOUR WALLET ACCOUNT</p>
+  </div>
+
+  <div class="login-panel">
+
+    <h2>Create Account</h2>
+
+    <p class="login-subtitle">
+      Join CaptainAK Wallet today.
+    </p>
+
+    <input
+      type="text"
+      id="registerName"
+      placeholder="Full name">
+
+    <input
+      type="email"
+      id="registerEmail"
+      placeholder="Email address">
+
+    <input
+      type="password"
+      id="registerPassword"
+      placeholder="Password (minimum 8 characters)">
+
+    <button onclick="registerUser()">
+      Create Account
+    </button>
+
+    <p id="registerMessage"></p>
+
+    <p style="text-align:center; margin-top:20px;">
+      Already have an account?
+      <a href="#" onclick="showScreen('loginScreen'); return false;">
+        Sign In
+      </a>
+    </p>
+
+  </div>
+
+</section>
 
 <!-- =================================================
      HOME SCREEN
@@ -2937,6 +2991,64 @@ renderTransactions();
 } catch (error) {
   console.log("Transaction error:", error.message);
 }
+
+}
+
+async function registerUser() {
+
+  const name = document.getElementById("registerName").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
+
+  const message = document.getElementById("registerMessage");
+
+  message.textContent = "";
+
+  if (!name || !email || !password) {
+    message.textContent = "Please complete all fields.";
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent = "Password must be at least 8 characters.";
+    return;
+  }
+
+  message.textContent = "Creating account...";
+
+  try {
+
+    const response = await fetch(
+      "http://127.0.0.1:3000/api/register",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Registration failed");
+    }
+
+    message.textContent = "Account created successfully. Please sign in.";
+
+    document.getElementById("loginEmail").value = email;
+    document.getElementById("registerPassword").value = "";
+
+  } catch (error) {
+
+    message.textContent = error.message;
+
+  }
 
 }
 
