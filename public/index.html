@@ -1747,13 +1747,17 @@
 
 <script>
 window.addEventListener("error", function(event) {
-  alert(
-    "JAVASCRIPT ERROR:\n" +
-    event.message + "\n" +
-    "File: " + event.filename + "\n" +
-    "Line: " + event.lineno + "\n" +
-    "Column: " + event.colno
-  );
+  const details = [
+    "GLOBAL JAVASCRIPT ERROR",
+    "Message: " + event.message,
+    "File: " + event.filename,
+    "Line: " + event.lineno,
+    "Column: " + event.colno,
+    "Stack: " + (event.error?.stack || "Unavailable")
+  ].join("\\n");
+
+  console.error(details);
+  alert(details);
 });
 
 
