@@ -3220,4 +3220,25 @@ async function shareReceipt() {
   }
 
 }
+
+window.addEventListener("load", function () {
+  const ids = [
+    "successScreen",
+    "receiptDetails",
+    "receiptStatus"
+  ];
+
+  const report = ids.map(function(id) {
+    const el = document.getElementById(id);
+    return id + ": " + (
+      el && document.body.contains(el)
+        ? "FOUND"
+        : "MISSING"
+    );
+  }).join("\\n");
+
+  console.log("CAPTAINAK DOM DIAGNOSTIC\\n" + report);
+  alert("CAPTAINAK DOM DIAGNOSTIC\\n\\n" + report);
+});
+
 </script>
